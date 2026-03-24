@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="002-insert-test-data" author="mtipu">
+
+        <!-- Alexey Ivanov, 33, Moscow -->
+        <insert tableName="persons" schemaName="firstnetotasksql">
+            <column name="name" value="Alexey"/>
+            <column name="surname" value="Ivanov"/>
+            <column name="age" valueNumeric="33"/>
+            <column name="phone_number" value="+375291111111"/>
+            <column name="city_of_living" value="Moscow"/>
+        </insert>
+
+        <!-- Maria Petrova, 25, Moscow -->
+        <insert tableName="persons" schemaName="firstnetotasksql">
+            <column name="name" value="Maria"/>
+            <column name="surname" value="Petrova"/>
+            <column name="age" valueNumeric="25"/>
+            <column name="phone_number" value="+375292222222"/>
+            <column name="city_of_living" value="Moscow"/>
+        </insert>
+
+        <!-- Sergey Cherepok, 40, Minsk -->
+        <insert tableName="persons" schemaName="firstnetotasksql">
+            <column name="name" value="Sergey"/>
+            <column name="surname" value="Cherepok"/>
+            <column name="age" valueNumeric="40"/>
+            <column name="phone_number" value="+375293333333"/>
+            <column name="city_of_living" value="Minsk"/>
+        </insert>
+
+        <!-- Alexey Nezlobin, 36, Minsk -->
+        <insert tableName="persons" schemaName="firstnetotasksql">
+            <column name="name" value="ALEXEY"/>
+            <column name="surname" value="Nezlobin"/>
+            <column name="age" valueNumeric="36"/>
+            <column name="phone_number" value="+375294444444"/>
+            <column name="city_of_living" value="Minsk"/>
+        </insert>
+
+        <!-- 🔁 Rollback: удалить тестовые данные -->
+        <rollback>
+            <delete tableName="persons" schemaName="firstnetotasksql">
+                <where>city_of_living IN ('Moscow', 'Minsk')</where>
+            </delete>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+
+    <changeSet id="001-create-schema-and-tables" author="mtipu">
+
+        <!-- 1. Создаём схему firstnetotasksql, если не существует -->
+        <sql>
+            CREATE SCHEMA IF NOT EXISTS firstnetotasksql;
+        </sql>
+
+        <!-- 2. Таблица persons с составным первичным ключом -->
+        <createTable tableName="persons" schemaName="firstnetotasksql">
+            <column name="name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surname" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="age" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone_number" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="city_of_living" type="VARCHAR(100)"/>
+        </createTable>
+
+        <!-- 3. Составной первичный ключ (name, surname, age) -->
+        <addPrimaryKey tableName="persons"
+                       schemaName="firstnetotasksql"
+                       columnNames="name, surname, age"
+                       constraintName="pk_persons"/>
+
+        <!-- 4. Индекс для поиска по городу -->
+        <createIndex tableName="persons"
+                     schemaName="firstnetotasksql"
+                     indexName="idx_persons_city">
+            <column name="city_of_living"/>
+        </createIndex>
+
+        <!-- 🔁 Rollback: как отменить эту миграцию -->
+        <rollback>
+            <dropTable tableName="persons" schemaName="firstnetotasksql"/>
+            <sql>
+                DROP SCHEMA IF EXISTS firstnetotasksql CASCADE;
+            </sql>
+        </rollback>
+
+    </changeSet>
+
+</databaseChangeLog>
