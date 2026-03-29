@@ -7,6 +7,16 @@
 
     <changeSet id="002-insert-test-data" author="mtipu">
 
+        <!-- 🔥 ПРЕДУСЛОВИЕ: пропустить, если данные уже есть -->
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <sqlCheck expectedResult="4">
+                    SELECT COUNT(*) FROM firstnetotasksql.persons
+                    WHERE city_of_living IN ('Moscow', 'Minsk')
+                </sqlCheck>
+            </not>
+        </preConditions>
+
         <!-- Alexey Ivanov, 33, Moscow -->
         <insert tableName="persons" schemaName="firstnetotasksql">
             <column name="name" value="Alexey"/>
@@ -43,7 +53,7 @@
             <column name="city_of_living" value="Minsk"/>
         </insert>
 
-        <!-- 🔁 Rollback: удалить тестовые данные -->
+        <!-- 🔁 Rollback -->
         <rollback>
             <delete tableName="persons" schemaName="firstnetotasksql">
                 <where>city_of_living IN ('Moscow', 'Minsk')</where>

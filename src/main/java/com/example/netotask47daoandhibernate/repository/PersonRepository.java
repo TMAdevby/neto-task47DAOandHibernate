@@ -1,46 +1,25 @@
 package com.example.netotask47daoandhibernate.repository;
 
 import com.example.netotask47daoandhibernate.entity.Person;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
+import com.example.netotask47daoandhibernate.entity.PersonId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-@Transactional(readOnly = true)
-public class PersonRepository {
+public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    // Правильная инъекция EntityManager
-    @PersistenceContext
-    private EntityManager entityManager;
+    // Поиск по городу
+    List<Person> findByCityOfLiving(String city);
 
-    public List<Person> getPersonsByCity(String city) {
-        // JPQL-запрос (работает с Entity, а не таблицами)
-        String jpql = "SELECT p FROM Person p WHERE p.cityOfLiving = :city";
+    // Поиск по возрасту (меньше) + сортировка по возрастанию
+    @Query("SELECT p FROM Person p WHERE p.id.age < :age ORDER BY p.id.age ASC")
+    List<Person> findByIdAgeLessThanOrderByIdAgeAsc(@Param("age") Integer age);
 
-        TypedQuery<Person> query = entityManager.createQuery(jpql, Person.class);
-        query.setParameter("city", city);
-
-        return query.getResultList();
-    }
-
-
-   //  Сохранить нового человека
-
-    @Transactional
-    public Person save(Person person) {
-        entityManager.persist(person);
-        return person;
-    }
-
-
-     // Найти всех людей (для фильтрации в Java)
-
-    public List<Person> findAll() {
-        return entityManager.createQuery("SELECT p FROM Person p", Person.class)
-                .getResultList();
-    }
+    // Поиск по имени и фамилии (возвращает Optional)
+    Optional<Person> findByIdNameAndIdSurname(String name, String surname);
 }

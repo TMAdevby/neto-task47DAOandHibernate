@@ -1,21 +1,18 @@
 version: '3.8'
 
 services:
-  # 🔹 PostgreSQL Database
   postgres:
     image: postgres:16-alpine
-    container_name: postgres-secondtask
+    container_name: postgres-firstnetotasksql
     restart: unless-stopped
     environment:
-      POSTGRES_DB: secondtask
+      POSTGRES_DB: postgres  # ← База данных, а не схема!
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
     ports:
-      - "5432:5432"  # ⚠️ Для локальной отладки; в продакшене лучше убрать
+      - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
-      # Опционально: инициализация БД при первом запуске
-      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres-/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
@@ -24,7 +21,6 @@ services:
     networks:
       - app-network
 
-  # 🔹 Spring Boot Application
   app:
     build:
       context: .
@@ -33,30 +29,23 @@ services:
     restart: unless-stopped
     depends_on:
       postgres:
-        condition: service_healthy  # Ждём, пока БД будет готова
+        condition: service_healthy
     environment:
-      # Переопределяем настройки для Docker-окружения
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/secondtask
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/postgres
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: root
-      SPRING_SQL_INIT_MODE: always
+      SPRING_LIQUIBASE_ENABLED: true
+      SPRING_LIQUIBASE_DEFAULT-SCHEMA: firstnetotasksql
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SERVER_PORT: 8080
     ports:
-      - "8080:8080"  # Доступ к приложению извне
+      - "8080:8080"
     networks:
       - app-network
-    # Опционально: логи в файл
-    # logging:
-    #   driver: json-file
-    #   options:
-    #     max-size: "10m"
-    #     max-file: "3"
 
-# 🔹 Сети и тома
 networks:
   app-network:
     driver: bridge
 
 volumes:
-  postgres-data:  # Сохраняет данные БД между перезапусками
+  postgres-

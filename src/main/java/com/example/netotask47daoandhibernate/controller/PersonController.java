@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/persons")
@@ -15,27 +16,34 @@ public class PersonController {
     @Autowired
     private PersonRepository personRepository;
 
-    /**
-     * GET /persons/by-city?city=Moscow
-     * Возвращает всех людей из указанного города
-     */
-    @GetMapping("/by-city")
-    public ResponseEntity<List<Person>> getPersonsByCity(@RequestParam String city) {
-        List<Person> persons = personRepository.getPersonsByCity(city);
-
-        if (persons.isEmpty()) {
-            return ResponseEntity.noContent().build();  // 204 No Content
-        }
-
-        return ResponseEntity.ok(persons);  // 200 OK + список людей
-    }
-
-    /**
-     * GET /persons/all
-     * Возвращает всех людей (для тестирования)
-     */
-    @GetMapping("/all")
+    // Получить всех
+    @GetMapping
     public ResponseEntity<List<Person>> getAllPersons() {
         return ResponseEntity.ok(personRepository.findAll());
+    }
+
+    // Поиск по городу
+    @GetMapping("/by-city")
+    public ResponseEntity<List<Person>> getPersonsByCity(@RequestParam String city) {
+        List<Person> persons = personRepository.findByCityOfLiving(city);
+        return persons.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(persons);
+    }
+
+    // Поиск по возрасту (меньше)
+    @GetMapping("/younger-than")
+    public ResponseEntity<List<Person>> getPersonsYoungerThan(@RequestParam Integer age) {
+        List<Person> persons = personRepository.findByIdAgeLessThanOrderByIdAgeAsc(age);
+        return persons.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(persons);
+    }
+
+    // Поиск по имени и фамилии
+    @GetMapping("/by-name-surname")
+    public ResponseEntity<Person> getPersonByNameAndSurname(
+            @RequestParam String name,
+            @RequestParam String surname) {
+
+        Optional<Person> person = personRepository.findByIdNameAndIdSurname(name, surname);
+        return person.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
