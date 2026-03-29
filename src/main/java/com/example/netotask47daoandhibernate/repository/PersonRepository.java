@@ -13,25 +13,46 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    // 🔥 1. Поиск по городу — ЧЕРЕЗ @Query + JPQL
-    @Query("SELECT p FROM Person p WHERE p.cityOfLiving = :city")
+    // 1. Поиск по городу — @Query + Native SQL
+    @Query(value = """
+            SELECT name, surname, age, phone_number, city_of_living 
+            FROM firstnetotasksql.persons 
+            WHERE city_of_living = :city
+            """, nativeQuery = true)
     List<Person> findByCityOfLiving(@Param("city") String city);
 
-    // 🔥 2. Поиск по возрасту (меньше) + сортировка — УЖЕ БЫЛО @Query ✅
-    @Query("SELECT p FROM Person p WHERE p.id.age < :age ORDER BY p.id.age ASC")
+    // 2. Поиск по возрасту (меньше) + сортировка — @Query + Native SQL
+    @Query(value = """
+            SELECT name, surname, age, phone_number, city_of_living 
+            FROM firstnetotasksql.persons 
+            WHERE age < :age 
+            ORDER BY age ASC
+            """, nativeQuery = true)
     List<Person> findByIdAgeLessThanOrderByIdAgeAsc(@Param("age") Integer age);
 
-    // 🔥 3. Поиск по имени и фамилии — ЧЕРЕЗ @Query + JPQL
-    @Query("SELECT p FROM Person p WHERE p.id.name = :name AND p.id.surname = :surname")
+    // 3. Поиск по имени и фамилии — @Query + Native SQL
+    @Query(value = """
+            SELECT name, surname, age, phone_number, city_of_living 
+            FROM firstnetotasksql.persons 
+            WHERE name = :name AND surname = :surname
+            """, nativeQuery = true)
     Optional<Person> findByIdNameAndIdSurname(@Param("name") String name,
                                               @Param("surname") String surname);
 
-    // 🔥 Дополнительно: поиск по точному возрасту (для примера)
-    @Query("SELECT p FROM Person p WHERE p.id.age = :age")
+    // Дополнительно: поиск по точному возрасту
+    @Query(value = """
+            SELECT name, surname, age, phone_number, city_of_living 
+            FROM firstnetotasksql.persons 
+            WHERE age = :age
+            """, nativeQuery = true)
     List<Person> findByIdAge(@Param("age") Integer age);
 
-    // 🔥 Дополнительно: поиск по городу и возрасту
-    @Query("SELECT p FROM Person p WHERE p.cityOfLiving = :city AND p.id.age < :maxAge")
+    // Дополнительно: поиск по городу и возрасту
+    @Query(value = """
+            SELECT name, surname, age, phone_number, city_of_living 
+            FROM firstnetotasksql.persons 
+            WHERE city_of_living = :city AND age < :maxAge
+            """, nativeQuery = true)
     List<Person> findByCityAndAgeLessThan(@Param("city") String city,
                                           @Param("maxAge") Integer maxAge);
 }

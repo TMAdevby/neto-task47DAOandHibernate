@@ -9,5 +9,4 @@ public class NetoTask47DaOandHibernateApplication {
     public static void main(String[] args) {
         SpringApplication.run(NetoTask47DaOandHibernateApplication.class, args);
     }
-
 }
