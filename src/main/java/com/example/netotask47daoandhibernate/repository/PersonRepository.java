@@ -13,13 +13,25 @@ import java.util.Optional;
 @Repository
 public interface PersonRepository extends JpaRepository<Person, PersonId> {
 
-    // Поиск по городу
-    List<Person> findByCityOfLiving(String city);
+    // 🔥 1. Поиск по городу — ЧЕРЕЗ @Query + JPQL
+    @Query("SELECT p FROM Person p WHERE p.cityOfLiving = :city")
+    List<Person> findByCityOfLiving(@Param("city") String city);
 
-    // Поиск по возрасту (меньше) + сортировка по возрастанию
+    // 🔥 2. Поиск по возрасту (меньше) + сортировка — УЖЕ БЫЛО @Query ✅
     @Query("SELECT p FROM Person p WHERE p.id.age < :age ORDER BY p.id.age ASC")
     List<Person> findByIdAgeLessThanOrderByIdAgeAsc(@Param("age") Integer age);
 
-    // Поиск по имени и фамилии (возвращает Optional)
-    Optional<Person> findByIdNameAndIdSurname(String name, String surname);
+    // 🔥 3. Поиск по имени и фамилии — ЧЕРЕЗ @Query + JPQL
+    @Query("SELECT p FROM Person p WHERE p.id.name = :name AND p.id.surname = :surname")
+    Optional<Person> findByIdNameAndIdSurname(@Param("name") String name,
+                                              @Param("surname") String surname);
+
+    // 🔥 Дополнительно: поиск по точному возрасту (для примера)
+    @Query("SELECT p FROM Person p WHERE p.id.age = :age")
+    List<Person> findByIdAge(@Param("age") Integer age);
+
+    // 🔥 Дополнительно: поиск по городу и возрасту
+    @Query("SELECT p FROM Person p WHERE p.cityOfLiving = :city AND p.id.age < :maxAge")
+    List<Person> findByCityAndAgeLessThan(@Param("city") String city,
+                                          @Param("maxAge") Integer maxAge);
 }
